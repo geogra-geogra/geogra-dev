@@ -1,28 +1,56 @@
 # Works（作ったもの）
-# 上から順に表示されます。
+# 発表・掲載と同じく、どこに追加してもOK。表示時に日付の新しい順へ自動で並び、年ごとにまとまります。
 #
-# - name: 名前
-#   description: 一言説明
-#   url: https://...
+# - date: 2024-04             必須 YYYY / YYYY-MM / YYYY-MM-DD（表示されるのは月日まで書いたものだけ。年・月は並び順に使う）
+#   type: website             必須 website / software / dataset
+#   title: 名前               必須
+#   url: https://...          必須
+#   authors: 山本将大, 共著者  省略可 著者（カンマ区切り）
+#   venue: Zenodo             省略可 公開先・掲載先
+#   description: 一言説明     省略可
+#   note: DOIなど補足         省略可
 #
-# 英語ページ用に nameEn / descriptionEn を書けます（省略すると日本語のまま）。
-- name: 球団マスコットの情報。
+# 英語ページ用に titleEn / venueEn / authorsEn / descriptionEn / noteEn を書けます（省略すると日本語のまま）。
+
+- date: 2023-08
+  type: website
+  title: 球団マスコットの情報。
   description: プロ野球12球団マスコットの出演情報を取りまとめているサイト。
   descriptionEn: A site that compiles appearance information for the mascots of Japan's 12 professional baseball teams.
   url: https://baseball-mascot.com
 
-- name: 東京歴史MAPMAP
+- date: 2022-12
+  type: website
+  title: 東京歴史MAPMAP
   description: 江戸・明治・昭和期の江戸東京の復元地図を閲覧できるビューア。
   descriptionEn: A viewer for reconstructed maps of Edo-Tokyo in the Edo, Meiji and Showa periods.
   url: https://jhico.org/map/
 
-- name: mapmap.tokyo
+- date: 2022-12
+  type: website
+  title: mapmap.tokyo
   description: レイヤを重ねることに特化した地図ビューアの開発。
   descriptionEn: A map viewer specialized in overlaying layers.
   url: https://mapmap.tokyo
 
-- name: 到達圏連続表示QGISプラグイン
-  nameEn: OTP Multi Isochrone QGIS Plugin
+- date: 2024-12
+  type: software
+  title: 到達圏連続表示QGISプラグイン
+  titleEn: OTP Multi Isochrone QGIS Plugin
   description: OpenTripPlannerの到達圏表示をGUIだけで完結するプラグイン。
   descriptionEn: A QGIS plugin that runs OpenTripPlanner isochrone analysis entirely from the GUI.
   url: https://plugins.qgis.org/plugins/qgis_otp_multi_isochrone_plugin/
+
+- date: 2026-11-01
+  type: dataset
+  title: "Japan1925-GTFS: a dataset of scheduled railway and ferry services from Japan's 1925 national timetable"
+  authors: Hiroki Ouchi, Shota Yamamoto
+  venue: Zenodo
+  url: https://zenodo.org/records/23200420
+
+- date: 2026-11-06
+  type: software
+  title: Japan1925-GTFS processing code
+  authors: Hiroki Ouchi, Shota Yamamoto
+  venue: Zenodo
+  url: https://zenodo.org/records/24000582

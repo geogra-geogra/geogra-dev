@@ -18,6 +18,12 @@
 	--tag-paper-text: #5a3ea6;
 	--tag-contest-bg: #fbe9dc;
 	--tag-contest-text: #9a4a12;
+	--tag-website-bg: #dcf2ef;
+	--tag-website-text: #1d6a63;
+	--tag-software-bg: #edf3d6;
+	--tag-software-text: #566812;
+	--tag-dataset-bg: #e5eaf0;
+	--tag-dataset-text: #3b4f63;
 	--radius: 12px;
 	--width: 46rem;
 	--gutter: 16px;
@@ -53,6 +59,12 @@
 		--tag-paper-text: #c4b5f5;
 		--tag-contest-bg: #3d2614;
 		--tag-contest-text: #f2b88c;
+		--tag-website-bg: #15302d;
+		--tag-website-text: #8dd5cc;
+		--tag-software-bg: #283012;
+		--tag-software-text: #c5d688;
+		--tag-dataset-bg: #1f2833;
+		--tag-dataset-text: #a9bccf;
 	}
 }
 
