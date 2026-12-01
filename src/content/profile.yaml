@@ -6,7 +6,7 @@ name: 山本将大
 nameEn: Shota Yamamoto
 bio: 地理学の観点から、地理空間情報の利活用やオープンデータの活用に関する研究・開発を行っています。
 bioEn: From a geographical perspective, I research and develop ways to make use of geospatial information and open data.
-# icon は github / x のどちらかを指定するとアイコンが付きます（省略可）
+# icon は github / x / orcid のどれかを指定するとアイコンが付きます（省略可）
 links:
   - label: GitHub
     url: https://github.com/geogra-geogra/
@@ -14,3 +14,6 @@ links:
   - label: X
     url: https://x.com/geogra_geogra/
     icon: x
+  - label: ORCID
+    url: https://orcid.org/0009-0009-1319-9876
+    icon: orcid

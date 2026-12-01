@@ -10,8 +10,8 @@ import achievementsYaml from '../../content/achievements.yaml?raw';
 export interface ProfileLink {
 	label: string;
 	url: string;
-	/** Known icon name ("github" or "x"). */
-	icon?: 'github' | 'x';
+	/** Known icon name ("github", "x" or "orcid"). */
+	icon?: 'github' | 'x' | 'orcid';
 }
 
 /** Site owner profile. */
@@ -165,8 +165,12 @@ const loadProfile = (lang: Lang): Profile => {
 			const where = `links ${i + 1}件目`;
 			checkKeys(file, where, link, withEn(['url', 'icon'], ['label']));
 			const icon = optStr(file, where, link, 'icon');
-			if (icon !== undefined && icon !== 'github' && icon !== 'x') {
-				throw new ContentError(file, where, `icon は github か x を指定してください（${icon}）`);
+			if (icon !== undefined && icon !== 'github' && icon !== 'x' && icon !== 'orcid') {
+				throw new ContentError(
+					file,
+					where,
+					`icon は github / x / orcid のどれかを指定してください（${icon}）`
+				);
 			}
 			return {
 				label: str(file, where, link, locKey(link, 'label', lang)),
