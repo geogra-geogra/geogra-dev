@@ -21,6 +21,22 @@ export const ACHIEVEMENT_TYPES = {
 
 export type AchievementType = keyof (typeof ACHIEVEMENT_TYPES)['ja'];
 
+/** Work kinds and their display labels per language. */
+export const WORK_TYPES = {
+	ja: {
+		website: 'Website',
+		software: 'Software',
+		dataset: 'Dataset'
+	},
+	en: {
+		website: 'Website',
+		software: 'Software',
+		dataset: 'Dataset'
+	}
+} as const;
+
+export type WorkType = keyof (typeof WORK_TYPES)['ja'];
+
 /** Section of the page, in display order. */
 export interface SectionLabel {
 	id: 'careers' | 'achievements' | 'works';
@@ -37,7 +53,7 @@ export const UI = {
 		sections: [
 			{ id: 'careers', label: '経歴', sub: 'Careers' },
 			{ id: 'achievements', label: '発表・掲載', sub: 'Achievements' },
-			{ id: 'works', label: '作ったもの', sub: 'Works' }
+			{ id: 'works', label: 'Works' }
 		] satisfies SectionLabel[],
 		navLabel: 'ページ内リンク',
 		langLabel: '言語',

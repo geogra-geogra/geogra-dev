@@ -1,14 +1,15 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/Icon.svelte';
-	import { ACHIEVEMENT_TYPES, HOME_PATH, UI, type Lang } from '#lib/i18n.ts';
+	import { ACHIEVEMENT_TYPES, HOME_PATH, UI, WORK_TYPES, type Lang } from '#lib/i18n.ts';
 	import type { PageContent } from '#lib/server/content.ts';
 
 	/** Top page body shared by the Japanese and English routes. */
 	let { data }: { data: PageContent } = $props();
-	const { lang, profile, works, careers, achievementYears } = $derived(data);
+	const { lang, profile, workYears, careers, achievementYears } = $derived(data);
 	const ui = $derived(UI[lang]);
 	const typeLabels = $derived(ACHIEVEMENT_TYPES[lang]);
+	const workTypeLabels = $derived(WORK_TYPES[lang]);
 	const section = (id: string) => ui.sections.find((s) => s.id === id)!;
 
 	const langs: { lang: Lang; label: string }[] = [
@@ -23,8 +24,8 @@
 		return `${month}/${day}`;
 	};
 
-	/** Hostname shown under each work card. */
-	const host = (url: string): string => new URL(url).hostname.replace(/^www\./, '');
+	// 年・月までの日付は並び順にだけ使い、表示するのは月日まであるものだけにする
+	const hasDay = (date: string): boolean => /^\d{4}-\d{2}-\d{2}$/.test(date);
 </script>
 
 {#snippet heading(id: string)}
@@ -148,18 +149,34 @@
 
 	<section id="works" aria-labelledby="works-title">
 		{@render heading('works')}
-		<ul class="works">
-			{#each works as work, i (i)}
-				<li>
-					<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- YAML に書いた外部サイトの URL なので resolve() の対象外 -->
-					<a class="work" href={work.url} target="_blank" rel="noopener noreferrer">
-						<h3>{work.name}</h3>
-						<p>{work.description}</p>
-						<span class="host">{host(work.url)}</span>
-					</a>
-				</li>
-			{/each}
-		</ul>
+		<!-- 発表・掲載と同じく、年ごとにまとめて日付の右にカテゴリを出す -->
+		{#each workYears as group (group.year)}
+			<div class="year">
+				<h3 class="year-label">{group.year}</h3>
+				<ol class="achievements">
+					{#each group.items as work, i (`${work.date}-${i}`)}
+						<li class="achievement">
+							<div class="meta">
+								{#if hasDay(work.date)}
+									<time datetime={work.date}>{monthDay(work.date)}</time>
+								{/if}
+								<span class="tag tag-{work.type}">{workTypeLabels[work.type]}</span>
+							</div>
+							{#if work.authors.length > 0}
+								<p class="authors">{work.authors.join(ui.authorSeparator)}</p>
+							{/if}
+							<p class="title">
+								<!-- eslint-disable-next-line svelte/no-navigation-without-resolve -- YAML に書いた外部サイトの URL なので resolve() の対象外 -->
+								<a href={work.url} target="_blank" rel="noopener noreferrer">{work.title}</a>
+							</p>
+							{#if work.venue}<p class="venue">{work.venue}</p>{/if}
+							{#if work.description}<p class="venue">{work.description}</p>{/if}
+							{#if work.note}<p class="note">{work.note}</p>{/if}
+						</li>
+					{/each}
+				</ol>
+			</div>
+		{/each}
 	</section>
 </main>
 
@@ -370,54 +387,6 @@
 		}
 	}
 
-	/* Works */
-	.works {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
-		gap: 0.875rem;
-	}
-
-	.works li {
-		display: flex;
-	}
-
-	.work {
-		flex: 1;
-		display: flex;
-		flex-direction: column;
-		gap: 0.35rem;
-		padding: 1rem 1.125rem;
-		background: var(--surface);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		color: var(--text);
-		text-decoration: none;
-		transition:
-			border-color 0.15s,
-			transform 0.15s;
-	}
-
-	.work:hover {
-		border-color: var(--accent);
-		transform: translateY(-2px);
-	}
-
-	.work h3 {
-		font-size: 1rem;
-		line-height: 1.5;
-	}
-
-	.work p {
-		font-size: 0.875rem;
-		color: var(--muted);
-		flex: 1;
-	}
-
-	.host {
-		font-size: 0.75rem;
-		color: var(--accent);
-	}
-
 	/* Careers */
 	.careers li {
 		display: grid;
@@ -518,6 +487,21 @@
 	.tag-contest {
 		background: var(--tag-contest-bg);
 		color: var(--tag-contest-text);
+	}
+
+	.tag-website {
+		background: var(--tag-website-bg);
+		color: var(--tag-website-text);
+	}
+
+	.tag-software {
+		background: var(--tag-software-bg);
+		color: var(--tag-software-text);
+	}
+
+	.tag-dataset {
+		background: var(--tag-dataset-bg);
+		color: var(--tag-dataset-text);
 	}
 
 	.authors + .title {

@@ -1,6 +1,12 @@
 import { error } from '@sveltejs/kit';
 import { parse } from 'yaml';
-import { ACHIEVEMENT_TYPES, type AchievementType, type Lang } from '#lib/i18n.ts';
+import {
+	ACHIEVEMENT_TYPES,
+	WORK_TYPES,
+	type AchievementType,
+	type Lang,
+	type WorkType
+} from '#lib/i18n.ts';
 import profileYaml from '../../content/profile.yaml?raw';
 import worksYaml from '../../content/works.yaml?raw';
 import careersYaml from '../../content/careers.yaml?raw';
@@ -10,8 +16,8 @@ import achievementsYaml from '../../content/achievements.yaml?raw';
 export interface ProfileLink {
 	label: string;
 	url: string;
-	/** Known icon name ("github" or "x"). */
-	icon?: 'github' | 'x';
+	/** Known icon name ("github", "x" or "orcid"). */
+	icon?: 'github' | 'x' | 'orcid';
 }
 
 /** Site owner profile. */
@@ -25,10 +31,23 @@ export interface Profile {
 	links: ProfileLink[];
 }
 
-/** Product or project card. */
+/** Product, tool or dataset, listed in the same layout as achievements. */
 export interface Work {
-	name: string;
-	description: string;
+	/**
+	 * Date formatted as YYYY, YYYY-MM or YYYY-MM-DD. Only full dates are shown;
+	 * shorter ones are used for grouping and ordering.
+	 */
+	date: string;
+	type: WorkType;
+	title: string;
+	/** Publisher or repository such as "Zenodo". */
+	venue?: string;
+	/** Author names in publication order. */
+	authors: string[];
+	/** One-line description. */
+	description?: string;
+	/** Supplementary text such as a DOI. */
+	note?: string;
 	url: string;
 }
 
@@ -56,10 +75,10 @@ export interface Achievement {
 	awards: string[];
 }
 
-/** Achievements published in the same year. */
-export interface AchievementYear {
+/** Entries dated in the same year. */
+export interface YearGroup<T> {
 	year: string;
-	items: Achievement[];
+	items: T[];
 }
 
 // YAML の書き間違いはビルドを失敗させて、どのファイルの何件目が悪いかを日本語で知らせる
@@ -165,8 +184,12 @@ const loadProfile = (lang: Lang): Profile => {
 			const where = `links ${i + 1}件目`;
 			checkKeys(file, where, link, withEn(['url', 'icon'], ['label']));
 			const icon = optStr(file, where, link, 'icon');
-			if (icon !== undefined && icon !== 'github' && icon !== 'x') {
-				throw new ContentError(file, where, `icon は github か x を指定してください（${icon}）`);
+			if (icon !== undefined && icon !== 'github' && icon !== 'x' && icon !== 'orcid') {
+				throw new ContentError(
+					file,
+					where,
+					`icon は github / x / orcid のどれかを指定してください（${icon}）`
+				);
 			}
 			return {
 				label: str(file, where, link, locKey(link, 'label', lang)),
@@ -177,14 +200,41 @@ const loadProfile = (lang: Lang): Profile => {
 	};
 };
 
+// 英語ページでは「〜」を英語の範囲表記に置き換える
+const localizePeriod = (period: string, lang: Lang): string =>
+	lang === 'en' ? period.replace(/\s*〜\s*/g, ' – ').trim() : period;
+
 const loadWorks = (lang: Lang): Work[] => {
 	const file = 'works.yaml';
+	const types = Object.keys(WORK_TYPES.ja);
 	return asRows(file, parseYaml(file, worksYaml)).map((row, i) => {
 		const where = `${i + 1}件目`;
-		checkKeys(file, where, row, withEn(['url'], ['name', 'description']));
+		checkKeys(
+			file,
+			where,
+			row,
+			withEn(['date', 'type', 'url'], ['title', 'venue', 'authors', 'description', 'note'])
+		);
+		const date = str(file, where, row, 'date');
+		if (!/^\d{4}(-\d{2}){0,2}$/.test(date)) {
+			throw new ContentError(
+				file,
+				where,
+				`date は YYYY / YYYY-MM / YYYY-MM-DD のどれかの形式で書いてください（${date}）`
+			);
+		}
+		const type = str(file, where, row, 'type');
+		if (!types.includes(type)) {
+			throw new ContentError(file, where, `type は ${types.join(' / ')} のどれかです（${type}）`);
+		}
 		return {
-			name: str(file, where, row, locKey(row, 'name', lang)),
-			description: str(file, where, row, locKey(row, 'description', lang)),
+			date,
+			type: type as WorkType,
+			title: str(file, where, row, locKey(row, 'title', lang)),
+			venue: optStr(file, where, row, locKey(row, 'venue', lang)),
+			authors: strList(row, locKey(row, 'authors', lang), true),
+			description: optStr(file, where, row, locKey(row, 'description', lang)),
+			note: optStr(file, where, row, locKey(row, 'note', lang)),
 			url: url(file, where, str(file, where, row, 'url'))
 		};
 	});
@@ -195,10 +245,8 @@ const loadCareers = (lang: Lang): Career[] => {
 	return asRows(file, parseYaml(file, careersYaml)).map((row, i) => {
 		const where = `${i + 1}件目`;
 		checkKeys(file, where, row, withEn([], ['period', 'title', 'position']));
-		const period = str(file, where, row, locKey(row, 'period', lang));
 		return {
-			// 英語ページでは「〜」を英語の範囲表記に置き換える
-			period: lang === 'en' ? period.replace(/\s*〜\s*/g, ' – ').trim() : period,
+			period: localizePeriod(str(file, where, row, locKey(row, 'period', lang)), lang),
 			title: str(file, where, row, locKey(row, 'title', lang)),
 			position: optStr(file, where, row, locKey(row, 'position', lang))
 		};
@@ -238,11 +286,11 @@ const loadAchievements = (lang: Lang): Achievement[] => {
 	});
 };
 
-/** Group achievements by year, newest first. */
-const groupByYear = (items: Achievement[]): AchievementYear[] => {
-	// YYYY-MM-DD なので文字列比較で新しい順に並ぶ（同日は書いた順を維持）
+/** Group dated entries by year, newest first. */
+const groupByYear = <T extends { date: string }>(items: T[]): YearGroup<T>[] => {
+	// YYYY(-MM(-DD)) なので文字列比較で新しい順に並ぶ（同日は書いた順を維持）
 	const sorted = [...items].sort((a, b) => b.date.localeCompare(a.date));
-	const years: AchievementYear[] = [];
+	const years: YearGroup<T>[] = [];
 	for (const item of sorted) {
 		const year = item.date.slice(0, 4);
 		const last = years.at(-1);
@@ -256,7 +304,7 @@ const groupByYear = (items: Achievement[]): AchievementYear[] => {
 const loadContent = (lang: Lang) => ({
 	lang,
 	profile: loadProfile(lang),
-	works: loadWorks(lang),
+	workYears: groupByYear(loadWorks(lang)),
 	careers: loadCareers(lang),
 	achievementYears: groupByYear(loadAchievements(lang))
 });
