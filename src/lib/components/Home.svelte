@@ -63,8 +63,10 @@
 							href={resolve(HOME_PATH[l.lang])}
 							hreflang={l.lang}
 							lang={l.lang}
-							aria-current={l.lang === lang ? 'page' : undefined}>{l.label}</a
+							aria-current={l.lang === lang ? 'page' : undefined}
 						>
+							{l.label}
+						</a>
 					</li>
 				{/each}
 			</ul>
